@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { SpeedInsights } from '@vercel/speed-insights/react';
 import Navigation from './components/layout/Navigation';
 import Footer from './components/layout/Footer';
 import Hero from './components/sections/Hero';
@@ -68,6 +69,7 @@ export default function App() {
             selectedPlan={selectedPlan}
           />
         )}
+        <SpeedInsights />
       </>
     );
   }
@@ -104,6 +106,7 @@ export default function App() {
         />
       )}
       <BackToTop />
+      <SpeedInsights />
     </>
   );
 }
