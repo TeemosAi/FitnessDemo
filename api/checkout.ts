@@ -15,15 +15,32 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   // ── Same-origin guard ─────────────────────────────────────────
-  const origin = req.headers.origin || req.headers.referer || '';
-  const allowedOrigins = [
-    process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : '',
-    process.env.NEXT_PUBLIC_VERCEL_URL ? `https://${process.env.NEXT_PUBLIC_VERCEL_URL}` : '',
-    'http://localhost:3000',
-    'http://localhost:5173',
-  ].filter(Boolean);
+  let isAllowed = false;
+  try {
+    const origin = req.headers.origin || req.headers.referer || '';
+    const host = req.headers.host || '';
+    
+    const allowedOrigins = [
+      process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : '',
+      process.env.NEXT_PUBLIC_VERCEL_URL ? `https://${process.env.NEXT_PUBLIC_VERCEL_URL}` : '',
+      'http://localhost:3000',
+      'http://localhost:5173',
+    ].filter(Boolean);
 
-  const isAllowed = allowedOrigins.some((allowed) => origin.startsWith(allowed));
+    // Check pre-configured allowed origins
+    isAllowed = allowedOrigins.some((allowed) => origin.startsWith(allowed));
+
+    // Also check if it's dynamic same-origin (hosts match)
+    if (!isAllowed && origin) {
+      const originUrl = new URL(origin);
+      if (originUrl.host === host) {
+        isAllowed = true;
+      }
+    }
+  } catch (e) {
+    console.error('Origin validation error:', e);
+  }
+
   if (!isAllowed && process.env.NODE_ENV === 'production') {
     return res.status(403).json({ error: 'Forbidden: invalid origin' });
   }
@@ -54,10 +71,19 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     apiVersion: '2026-05-27.dahlia',
   });
 
-  const requestOrigin =
-    req.headers.origin ||
-    (req.headers.referer ? new URL(req.headers.referer).origin : null) ||
-    (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:3000');
+  let requestOrigin = 'http://localhost:3000';
+  try {
+    requestOrigin =
+      req.headers.origin ||
+      (req.headers.referer ? new URL(req.headers.referer).origin : '') ||
+      (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://localhost:3000');
+  } catch (e) {
+    console.error('Failed to parse request origin:', e);
+    // Fallback to same host or pre-defined URL
+    if (req.headers.host) {
+      requestOrigin = `https://${req.headers.host}`;
+    }
+  }
 
   try {
     const session = await stripe.checkout.sessions.create({
