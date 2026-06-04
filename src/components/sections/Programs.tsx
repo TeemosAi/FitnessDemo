@@ -7,13 +7,7 @@ import Button from '../ui/Button';
 import ProgramIcon from '../placeholders/ProgramIcon';
 
 interface ProgramsProps {
-  onSelectPlan: (plan: {
-    name: string;
-    price: number;
-    label: string;
-    variant: 'hypertrophy' | 'transformation' | 'longevity';
-    features: string[];
-  }) => void;
+  navigateSPA: (path: string) => void;
   onLearnMoreClick: () => void;
 }
 
@@ -79,7 +73,7 @@ const cardVariants = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: 'easeOut' } },
 };
 
-export default function Programs({ onSelectPlan, onLearnMoreClick }: ProgramsProps) {
+export default function Programs({ navigateSPA, onLearnMoreClick }: ProgramsProps) {
   return (
     <SectionWrapper id="programs" className="py-12 sm:py-16 lg:py-24">
       <div className="max-w-7xl mx-auto px-4 lg:px-6">
@@ -147,7 +141,9 @@ export default function Programs({ onSelectPlan, onLearnMoreClick }: ProgramsPro
                 </ul>
 
                 <Button
-                  onClick={() => onSelectPlan(tier)}
+                  onClick={() =>
+                    navigateSPA(`/apply?plan=${encodeURIComponent(tier.name)}`)
+                  }
                   variant={tier.featured ? 'primary' : 'outline'}
                   className="w-full"
                 >
