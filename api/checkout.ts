@@ -104,7 +104,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         fitnessGoals: fitnessGoals || '',
         planName: plan,
       },
-      success_url: `${requestOrigin}/apply/success?session_id={CHECKOUT_SESSION_ID}`,
+      success_url: `${requestOrigin}/apply/success?session_id={CHECKOUT_SESSION_ID}&plan=${encodeURIComponent(plan)}`,
       cancel_url: `${requestOrigin}/apply/cancel`,
     });
 

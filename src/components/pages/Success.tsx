@@ -1,6 +1,6 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
-import { CheckCircle, ArrowRight } from 'lucide-react';
+import { Check, Mail, Calendar } from 'lucide-react';
 import Button from '../ui/Button';
 
 interface SuccessProps {
@@ -8,87 +8,83 @@ interface SuccessProps {
 }
 
 export default function Success({ navigateSPA }: SuccessProps) {
+  const [planName, setPlanName] = useState('12-Week Transformation');
+
   useEffect(() => {
     window.scrollTo({ top: 0 });
+    const params = new URLSearchParams(window.location.search);
+    const planParam = params.get('plan');
+    if (planParam) {
+      setPlanName(planParam);
+    }
   }, []);
 
   return (
-    <div className="min-h-screen bg-zinc-950 flex items-center justify-center px-4">
+    <div className="min-h-screen bg-zinc-950 flex items-center justify-center px-4 py-12">
       <motion.div
-        initial={{ opacity: 0, scale: 0.9 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.6, ease: 'easeOut' }}
-        className="max-w-lg w-full text-center"
+        initial={{ opacity: 0, y: 25 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, ease: 'easeOut' }}
+        className="max-w-md w-full bg-zinc-900/30 backdrop-blur-xl border border-zinc-800/60 rounded-2xl p-8 md:p-10 text-center shadow-2xl"
       >
-        {/* Animated check icon */}
+        {/* Rounded green check mark */}
         <motion.div
           initial={{ scale: 0 }}
           animate={{ scale: 1 }}
-          transition={{ delay: 0.2, type: 'spring', stiffness: 200, damping: 15 }}
-          className="mx-auto mb-8 w-24 h-24 rounded-full bg-accent/10 flex items-center justify-center"
+          transition={{ type: 'spring', stiffness: 260, damping: 20, delay: 0.15 }}
+          className="mx-auto mb-6 w-16 h-16 rounded-full bg-accent/15 border border-accent/30 flex items-center justify-center shadow-[0_0_20px_rgba(180,244,12,0.15)]"
         >
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.5 }}
-          >
-            <CheckCircle className="w-12 h-12 text-accent" />
-          </motion.div>
+          <Check className="w-8 h-8 text-accent" strokeWidth={3} />
         </motion.div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4, duration: 0.5 }}
-        >
-          <span className="inline-block mb-4 text-accent text-sm font-semibold uppercase tracking-widest">
-            Payment Successful
-          </span>
-          <h1 className="text-3xl sm:text-4xl font-extrabold uppercase tracking-tight text-zinc-50 mb-4">
-            Welcome to The Architect
-          </h1>
-          <p className="text-zinc-400 mb-8 leading-relaxed">
-            Your application has been received and your payment has been processed
-            successfully. Check your email for a confirmation receipt and details
-            on your next steps.
-          </p>
-        </motion.div>
+        <h1 className="text-4xl md:text-5xl font-black tracking-tight text-zinc-50 uppercase mb-4">
+          You're In!
+        </h1>
+        
+        <p className="text-sm text-zinc-400 mb-8 leading-relaxed">
+          Your payment was successful and your application has been received. Marcus will review it and reach out within 24 hours to kick off your {planName.toLowerCase()}.
+        </p>
 
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.6, duration: 0.5 }}
-          className="space-y-4"
-        >
-          <div className="p-4 bg-zinc-900/60 backdrop-blur-xl border border-white/[0.08] rounded-xl text-left">
-            <h3 className="text-sm font-semibold text-zinc-300 mb-2">
-              What happens next?
-            </h3>
-            <ul className="space-y-2 text-xs text-zinc-400">
-              <li className="flex items-start gap-2">
-                <span className="text-accent font-bold mt-0.5">1.</span>
-                You'll receive a confirmation email with your receipt.
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-accent font-bold mt-0.5">2.</span>
-                Our team will review your application and goals.
-              </li>
-              <li className="flex items-start gap-2">
-                <span className="text-accent font-bold mt-0.5">3.</span>
-                You'll get access to your program within 24 hours.
-              </li>
-            </ul>
+        {/* What happens next section */}
+        <div className="text-left mb-8">
+          <h2 className="text-xs font-black tracking-widest text-accent uppercase mb-5">
+            What Happens Next
+          </h2>
+          
+          <div className="space-y-6">
+            <div className="flex gap-4">
+              <div className="w-10 h-10 rounded-lg bg-zinc-800/40 border border-zinc-700/30 flex items-center justify-center flex-shrink-0">
+                <Mail className="w-5 h-5 text-accent" />
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-zinc-200">Check your inbox</h3>
+                <p className="text-xs text-zinc-400 mt-1 leading-relaxed">
+                  You'll receive a payment receipt from Stripe and a welcome email from Marcus shortly.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex gap-4">
+              <div className="w-10 h-10 rounded-lg bg-zinc-800/40 border border-zinc-700/30 flex items-center justify-center flex-shrink-0">
+                <Calendar className="w-5 h-5 text-accent" />
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-zinc-200">Onboarding call</h3>
+                <p className="text-xs text-zinc-400 mt-1 leading-relaxed">
+                  Marcus will schedule your first 1-on-1 video call to design your personalized program.
+                </p>
+              </div>
+            </div>
           </div>
+        </div>
 
-          <Button
-            onClick={() => navigateSPA('/')}
-            variant="primary"
-            className="w-full"
-          >
-            Return to Home
-            <ArrowRight className="w-4 h-4 ml-2" />
-          </Button>
-        </motion.div>
+        <Button
+          onClick={() => navigateSPA('/')}
+          variant="outline"
+          className="w-full border-zinc-800 text-zinc-400 hover:text-zinc-200 hover:border-zinc-700"
+        >
+          Back to Home
+        </Button>
       </motion.div>
     </div>
   );
